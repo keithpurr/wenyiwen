@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounding steps · 稳一稳</title>
+<meta name="claude:search" content="A calm, step-by-step grounding page for hard moments, in Chinese. You tap through one simple instruction per screen: a glowing breathing light to breathe with, the 5-4-3-2-1 senses exercise and a few small physical tasks, with optional soft background sound like a cat's purr, pink noise and a crackling fire. Clear blue-green colours with a soft coral accent, rounded type and a gently pulsing orb, in the style of a guided meditation app.">
+<meta name="apple-mobile-web-app-title" content="稳一稳">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1d30">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* 颜色：偏蓝绿、不刺眼，但比之前清透一点；珊瑚色只用来点缀 */
+:root{color-scheme:light dark;
+--bg1:light-dark(#e4f3f5,#0a1d30);
+--bg2:light-dark(#cbe6ec,#0e3a47);
+--blob1:light-dark(#a6dbe2,#15596a);
+--blob2:light-dark(#c4d5f4,#233f78);
+--ink:light-dark(#163540,#e6f2f2);
+--soft:light-dark(#4d6e77,#a3c2c6);
+--c1:light-dark(#fffaf0,#fff6e8);
+--c2:light-dark(#62b9c4,#56b3bf);
+--glow:light-dark(rgb(80 180 195/.5),rgb(90 200 210/.42));
+--accent:#f2a385;
+--btn:light-dark(#1d5563,#bfe6ea);
+--btnink:light-dark(#f2fafb,#0a1d30);
+--track:light-dark(rgb(22 53 64/.12),rgb(255 255 255/.12))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:linear-gradient(170deg,var(--bg1),var(--bg2));background-attachment:fixed;font:18px/1.55 Nunito,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.75;pointer-events:none}
+body::before{width:70vw;height:70vw;top:-20vw;left:-25vw;background:var(--blob1)}
+body::after{width:60vw;height:60vw;bottom:-18vw;right:-20vw;background:var(--blob2)}
+.app{min-height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:16px 24px 26px}
+.top{display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+#fill{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .6s ease}
+#snd{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;color:var(--soft);background:none;border:1px solid var(--track);border-radius:22px;min-height:44px;padding:0 14px}
+#snd svg{width:18px;height:18px}
+#snd[aria-pressed=true]{color:var(--ink);border-color:var(--c2)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:16px 0}
+.stage{height:40vh;min-height:240px;max-height:360px;display:grid;place-items:center;width:100%}
+.orb{position:relative;width:min(52vw,210px);aspect-ratio:1;transition:transform 1s ease}
+.halo{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%);opacity:.55;transition:opacity 1s ease}
+.ring{position:absolute;inset:-14%;border-radius:50%;border:1.5px solid var(--glow);opacity:.5}
+.core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffffff 0%,var(--c1) 30%,var(--c2) 82%);box-shadow:0 0 50px 8px var(--glow);display:grid;place-items:center}
+.orb.blue{--c1:#e4eefc;--c2:#7d9fd8;--glow:rgb(120 155 220/.45)}
+.orb.idle .halo{animation:glow 5s ease-in-out infinite}
+.orb.idle{animation:pulse 5s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.3}50%{opacity:.95}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#art{display:flex;flex-direction:column;align-items:center;color:#1f3e44}
+#art svg{width:44%;height:auto}
+.num{font-size:84px;font-weight:600;line-height:1}
+.cue{font-size:22px;font-weight:700}.cnt{font-size:50px;font-weight:600;line-height:1.1}
+h1{font-size:clamp(26px,7vw,32px);line-height:1.3;font-weight:700;margin:0;max-width:16em}
+#sub{color:var(--soft);margin:0;max-width:20em;min-height:1.55em}
+#dots{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--c2);background:none;padding:0;transition:background .3s,box-shadow .3s}
+.dot[aria-pressed=true]{background:var(--accent);border-color:var(--accent);box-shadow:0 0 16px 2px rgb(242 163 133/.5)}
+.nav{display:flex;gap:12px;align-items:center}
+#back{font:inherit;font-size:16px;color:var(--soft);background:none;border:0;min-height:56px;padding:0 12px}
+#next{flex:1;font:inherit;font-size:20px;font-weight:700;min-height:62px;border:0;border-radius:31px;background:var(--btn);color:var(--btnink);box-shadow:0 8px 24px rgb(0 0 0/.12)}
+button:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.orb,.orb.idle,.orb.idle .halo{animation:none!important}.orb{transition:none!important;transform:none!important}#fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <button id="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="sndl">声音 关</span></button>
+  </div>
+  <main>
+    <div class="stage">
+      <div id="orb" class="orb idle">
+        <div class="halo" id="halo"></div>
+        <div class="ring"></div>
+        <div class="core"><div id="art"></div></div>
+      </div>
+    </div>
+    <h1 id="title">现在什么都不用想明白。</h1>
+    <p id="sub">跟着屏幕做就好，一次一步。</p>
+    <div id="dots"></div>
+  </main>
+  <div class="nav">
+    <button id="back" type="button" hidden>上一步</button>
+    <button id="next" type="button">开始</button>
+  </div>
+</div>
+
+<script>
+{
+/* ===== 所有文字都在这里，改字只改引号里面的内容 =====
+   每一屏是 [大字, 小字]。zh = 中文（现在用的），en = English（备用） */
+const TEXT = {
+  zh: {
+    start:    ["现在什么都不用想明白。", "跟着屏幕做就好，一次一步。"],
+    feet:     ["双脚平放在地上。", "轻轻往下踩一踩，感觉地板托着你。"],
+    breathe:  ["跟着光呼吸。", ""],
+    see:      ["看看四周，找 5 样你能看见的东西。", "每找到一样，点一个圆点。"],
+    touch:    ["摸一摸身边的 4 样东西。", "留意它们的感觉：软的、硬的、凉的、暖的。"],
+    hear:     ["听一听，找 3 种声音。", "远的近的都算。"],
+    smell:    ["留意 2 种你能闻到的气味。", "闻不到也没关系，想一个你喜欢的味道。"],
+    taste:    ["留意 1 种你能尝到的味道。", "嘴里现在的味道就行，或者喝一口水。"],
+    blue:     ["在身边找一样蓝色的东西。", "看着它，慢慢数到 5。"],
+    shoulders:["把肩膀耸到耳朵边，再放下来。", "做两次。放下来的时候慢一点。"],
+    date:     ["说出来：今天星期几，你现在在哪里。", "小声说也可以。"],
+    breathe2: ["最后再跟着光呼吸两次。", ""],
+    end:      ["你做完了。", "慢慢来。需要的时候，随时可以再来一遍。"],
+    ui: { next:"下一步", start:"开始", again:"再来一遍", back:"上一步",
+          in:"吸气", hold:"屏住", out:"慢慢呼气", breathDone:"做得很好。准备好了就点下一步。",
+          sound:["声音 关", "猫咪呼噜", "呼噜 + 火炉"] }
+  },
+  en: {
+    start:    ["You don't have to figure anything out right now.", "Just follow along, one step at a time."],
+    feet:     ["Put both feet flat on the floor.", "Press down a little. Feel the floor holding you up."],
+    breathe:  ["Breathe with the light.", ""],
+    see:      ["Look around. Find 5 things you can see.", "Tap a dot for each one."],
+    touch:    ["Touch 4 things around you.", "Notice how each one feels: soft, hard, cool, warm."],
+    hear:     ["Listen for 3 sounds.", "Near or far, any sound counts."],
+    smell:    ["Notice 2 things you can smell.", "If you can't smell anything, think of a smell you like."],
+    taste:    ["Notice 1 thing you can taste.", "Whatever is in your mouth now, or take a sip of water."],
+    blue:     ["Find something blue near you.", "Look at it and count slowly to 5."],
+    shoulders:["Lift your shoulders up to your ears, then let them drop.", "Do it twice. Let them drop slowly."],
+    date:     ["Say out loud what day it is, and where you are.", "A whisper is fine."],
+    breathe2: ["Two more breaths with the light.", ""],
+    end:      ["You did it.", "Take your time. You can go again whenever you need."],
+    ui: { next:"Next", start:"Start", again:"Start again", back:"Back",
+          in:"Breathe in", hold:"Hold", out:"Breathe out", breathDone:"Well done. Tap Next when you're ready.",
+          sound:["Sound off", "Cat purr", "Purr + fire"] }
+  }
+};
+
+/* 每一屏的顺序。n = 要点几个圆点，r = 呼吸几轮 */
+const S = [
+  {k:"start"},{k:"feet"},{k:"breathe",r:4},
+  {k:"see",n:5},{k:"touch",n:4},{k:"hear",n:3},{k:"smell",n:2},{k:"taste",n:1},
+  {k:"blue"},{k:"shoulders"},{k:"date"},{k:"breathe2",r:2},{k:"end"}
+];
+
+/* 呼吸节奏：[名字, 秒数, 光的大小, 光的亮度] */
+const PH = [["in",4,1.25,1],["out",6,0.85,0.2]];   /* 想加回屏住，在中间放 ["hold",2,1.25,1] */
+
+/* 背景声音量（0 到 1）：呼噜、粉噪声、火炉 */
+const VOL = {purr:0.8, pink:0.05, fire:0.7};
+
+const ART = {
+  feet:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 24l16 16 16-16M34 44l16 16 16-16"/><path d="M18 78h64"/></svg>',
+  shoulders:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="32" r="12"/><path d="M18 80q4-26 32-26t32 26"/></svg>',
+  date:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><rect x="20" y="26" width="60" height="54" rx="10"/><path d="M20 44h60M36 18v14M64 18v14"/></svg>',
+  end:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 52l15 15 30-32"/></svg>'
+};
+
+const LANG = "zh";   /* 固定中文；改成 "en" 就是英文 */
+const $ = id => document.getElementById(id);
+const calm = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let st = {i:0};
+let timer = null;
+const ui = k => TEXT[LANG].ui[k];
+
+/* ---------- 背景声：呼噜和火炉是真录音（purr2.wav / fire2.wav，CC0，来自 BigSoundBank），粉噪声现场合成 ---------- */
+let ac = null, master = null, srcs = [], sound = 0, bufs = null, loading = null;
+try { sound = +localStorage.getItem("wg-sound") || 0; } catch(e) {}
+
+function norm(d){ let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); if (m) for (let i = 0; i < d.length; i++) d[i] *= 0.8 / m; }
+function mk(sec, fill){ const sr = ac.sampleRate, n = Math.floor(sec * sr), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0); fill(d, sr, n); norm(d); return b; }
+function build(){
+  const pink = mk(6, d => {
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < d.length; i++) {
+      const w = Math.random()*2-1;
+      b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852;
+      b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+      d[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362; b6=w*.115926;
+    }
+  });
+  return {pink};
+}
+function stopSound(){
+  const old = srcs, g = master; srcs = []; master = null;
+  if (g && ac) { g.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => { old.forEach(s => { try{ s.stop() }catch(e){} }); g.disconnect(); }, 1500); }
+}
+async function loadRec(url){ const r = await fetch(url); return await ac.decodeAudioData(await r.arrayBuffer()); }
+async function startSound(){
+  if (!sound) return;
+  const want = sound;
+  try {
+    if (!ac) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e) {}
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (ac.state !== "running") ac.resume();
+    if (srcs.length) return;
+    bufs = bufs || build();
+    loading = loading || Promise.all([loadRec("purr2.wav"), loadRec("fire2.wav")]).then(([p, f]) => { bufs.purr = p; bufs.fire = f; }).catch(() => { loading = null; });
+    await loading;
+    if (sound !== want || srcs.length || !bufs.purr) return;
+    master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+    const parts = sound === 1 ? ["purr"] : ["purr","pink","fire"];
+    parts.forEach(k => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs[k]; s.loop = true; g.gain.value = VOL[k]; s.connect(g).connect(master); s.start(); srcs.push(s); });
+    master.gain.setTargetAtTime(.9, ac.currentTime, .8);
+  } catch(e) {}
+}
+function showSound(){
+  $("sndl").textContent = ui("sound")[sound];
+  $("snd").setAttribute("aria-pressed", sound ? "true" : "false");
+  $("wave").style.opacity = sound ? 1 : .25;
+}
+
+function fadeIn(el){ if (calm && el.animate) el.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:600,easing:"ease-out"}); }
+
+function breathe(rounds){
+  const orb = $("orb"), halo = $("halo"), art = $("art");
+  let round = 0, p = 0, left = 0;
+  orb.style.transition = halo.style.transition = "transform 1s ease, opacity 1s ease";
+  orb.style.transform = "scale(.85)"; halo.style.opacity = ".2";
+  const show = (label, n) => {
+    art.innerHTML = '<span class="cue"></span><span class="cnt"></span>';
+    art.firstChild.textContent = label; art.lastChild.textContent = n;
+  };
+  function tick(){
+    if (left === 0) {
+      if (p === PH.length) { p = 0; round++; }
+      if (round >= rounds) {
+        orb.style.transition = halo.style.transition = "transform 2s ease, opacity 2s ease";
+        orb.style.transform = "scale(1)"; halo.style.opacity = ".6";
+        art.innerHTML = ART.end; $("sub").textContent = ui("breathDone"); return;
+      }
+      const ph = PH[p];
+      left = ph[1];
+      orb.style.transition = halo.style.transition = "transform " + ph[1] + "s ease-in-out, opacity " + ph[1] + "s ease-in-out";
+      orb.style.transform = "scale(" + ph[2] + ")";
+      halo.style.opacity = ph[3];
+      p++;
+      $("sub").textContent = LANG === "zh" ? ("第 " + (round+1) + " / " + rounds + " 轮") : ("Round " + (round+1) + " of " + rounds);
+    }
+    show(ui(PH[p-1][0]), left);
+    left--;
+    timer = setTimeout(tick, 1000);
+  }
+  timer = setTimeout(tick, 900);
+}
+
+function render(){
+  clearTimeout(timer); timer = null;
+  const s = S[st.i], tx = TEXT[LANG][s.k];
+  document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en";
+  $("fill").style.width = ((st.i + 1) / S.length * 100) + "%";
+  $("title").textContent = tx[0];
+  $("sub").textContent = tx[1] || "";
+  const orb = $("orb"), halo = $("halo");
+  orb.className = "orb" + (s.r ? "" : " idle") + (s.k === "blue" ? " blue" : "");
+  orb.style.transition = orb.style.transform = halo.style.transition = halo.style.opacity = "";
+  $("art").innerHTML = s.n ? '<span class="num">' + s.n + '</span>' : (ART[s.k] || "");
+  $("dots").innerHTML = s.n ? Array.from({length:s.n}, (_, j) => '<button class="dot" type="button" aria-pressed="false" aria-label="' + (j+1) + '"></button>').join("") : "";
+  $("next").textContent = s.k === "start" ? ui("start") : s.k === "end" ? ui("again") : ui("next");
+  $("back").textContent = ui("back");
+  $("back").hidden = st.i === 0;
+  showSound();
+  fadeIn($("title")); fadeIn($("sub"));
+  if (s.r) breathe(s.r);
+}
+
+function go(d){
+  startSound();
+  st.i = st.i === S.length - 1 && d > 0 ? 0 : Math.max(0, Math.min(S.length - 1, st.i + d));
+  render();
+  $("next").focus({preventScroll:true});
+}
+
+$("next").addEventListener("click", () => go(1));
+$("back").addEventListener("click", () => go(-1));
+$("snd").addEventListener("click", () => {
+  sound = (sound + 1) % 3;
+  try { localStorage.setItem("wg-sound", sound); } catch(e) {}
+  stopSound(); showSound();
+  if (sound) startSound();
+});
+$("dots").addEventListener("click", e => {
+  const b = e.target.closest(".dot"); if (!b) return;
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+});
+
+function start(d){
+  if (d && typeof d.i === "number" && d.i >= 0 && d.i < S.length) st.i = d.i;
+  render();
+}
+/* 独立网页（不在 Claude 里）时，存一份到手机上，没网也能打开 */
+try { if ("serviceWorker" in navigator && !window.claude && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e) {}
+window.claude?.hot?.snapshot?.(() => ({i: st.i}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
