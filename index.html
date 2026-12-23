@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounding steps · 稳一稳</title>
-<meta name="claude:search" content="A calm, step-by-step grounding page for hard moments, in Chinese. You tap through one simple instruction per screen: a glowing breathing light to breathe with, the 5-4-3-2-1 senses exercise and a few small physical tasks, with optional soft background sound like a cat's purr, pink noise and a crackling fire. Clear blue-green colours with a soft coral accent; you can stop early after the first breathing round, rounded type and a gently pulsing orb, in the style of a guided meditation app.">
+<meta name="claude:search" content="A calm, step-by-step grounding page for hard moments, in Chinese. You tap through one simple instruction per screen: a glowing breathing light to breathe with, the 5-4-3-2-1 senses exercise and a few small physical tasks, with optional soft background sound like a cat's purr, pink noise and a crackling fire. Clear blue-green colours with a soft coral accent; you can stop early after the first breathing round, and if you still feel bad at the end you can keep breathing with the light for as long as you like, rounded type and a gently pulsing orb, in the style of a guided meditation app.">
 <meta name="apple-mobile-web-app-title" content="稳一稳">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -119,7 +119,8 @@ const TEXT = {
     breathe2: ["最后再跟着光呼吸两次。", ""],
     end:      ["你做完了。", "还难受也没关系。慢慢来，需要的时候随时可以再来一遍。"],
     endEarly: ["停在这里就很好。", "还难受也没关系。需要的时候随时可以回来。"],
-    ui: { next:"下一步", start:"开始", again:"再来一遍", back:"上一步", stop:"先到这里",
+    loop:     ["跟着光就好。", "想停的时候点「停下来」。"],
+    ui: { next:"下一步", start:"开始", again:"再来一遍", back:"上一步", stop:"先到这里", still:"还是难受", stopLoop:"停下来",
           /* 找颜色那屏每次随机一种：[名字, 光的颜色] */
           colors:[["蓝色","#7d9fd8"],["绿色","#79c29a"],["红色","#e2857b"],["黄色","#e6c35f"],["白色","#e9eef0"],["紫色","#a596dd"],["橙色","#eaa064"]],
           in:"吸气", hold:"屏住", out:"慢慢呼气", breathDone:"做得很好。准备好了就点下一步。",
@@ -141,7 +142,8 @@ const TEXT = {
     breathe2: ["Two more breaths with the light.", ""],
     end:      ["You did it.", "It's okay if you still feel bad. Take your time, and go again whenever you need."],
     endEarly: ["Stopping here is fine.", "It's okay if you still feel bad. Come back whenever you need."],
-    ui: { next:"Next", start:"Start", again:"Start again", back:"Back", stop:"Stop here",
+    loop:     ["Just follow the light.", "Tap Stop whenever you want."],
+    ui: { next:"Next", start:"Start", again:"Start again", back:"Back", stop:"Stop here", still:"Still feeling bad", stopLoop:"Stop",
           colors:[["blue","#7d9fd8"],["green","#79c29a"],["red","#e2857b"],["yellow","#e6c35f"],["white","#e9eef0"],["purple","#a596dd"],["orange","#eaa064"]],
           in:"Breathe in", hold:"Hold", out:"Breathe out", breathDone:"Well done. Tap Next when you're ready.",
           sound:["Sound off", "Cat purr", "Purr + fire"] }
@@ -171,7 +173,7 @@ const ART = {
 const LANG = "zh";   /* 固定中文；改成 "en" 就是英文 */
 const $ = id => document.getElementById(id);
 const calm = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-let st = {i:0, early:false, color:null};
+let st = {i:0, early:false, color:null, loop:false};  /* loop = 「还是难受」后一直跟着光呼吸 */
 let timer = null;
 const ui = k => TEXT[LANG].ui[k];
 
@@ -249,7 +251,7 @@ function breathe(rounds){
       orb.style.transform = "scale(" + ph[2] + ")";
       halo.style.opacity = ph[3];
       p++;
-      $("sub").textContent = LANG === "zh" ? ("第 " + (round+1) + " / " + rounds + " 轮") : ("Round " + (round+1) + " of " + rounds);
+      if (isFinite(rounds)) $("sub").textContent = LANG === "zh" ? ("第 " + (round+1) + " / " + rounds + " 轮") : ("Round " + (round+1) + " of " + rounds);
     }
     show(ui(PH[p-1][0]), left);
     left--;
@@ -260,7 +262,7 @@ function breathe(rounds){
 
 function render(){
   clearTimeout(timer); timer = null;
-  const s = S[st.i], tx = TEXT[LANG][s.k === "end" && st.early ? "endEarly" : s.k];
+  const s = st.loop ? {k:"loop", r:Infinity} : S[st.i], tx = TEXT[LANG][s.k === "end" && st.early ? "endEarly" : s.k];
   document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en";
   $("fill").style.width = ((st.i + 1) / S.length * 100) + "%";
   const col = s.k === "color" ? pickColor() : null;
@@ -273,11 +275,11 @@ function render(){
   orb.style.transition = orb.style.transform = halo.style.transition = halo.style.opacity = "";
   $("art").innerHTML = s.n ? '<span class="num">' + s.n + '</span>' : (ART[s.k] || "");
   $("dots").innerHTML = s.n ? Array.from({length:s.n}, (_, j) => '<button class="dot" type="button" aria-pressed="false" aria-label="' + (j+1) + '"></button>').join("") : "";
-  $("next").textContent = s.k === "start" ? ui("start") : s.k === "end" ? ui("again") : ui("next");
+  $("next").textContent = st.loop ? ui("stopLoop") : s.k === "start" ? ui("start") : s.k === "end" ? ui("again") : ui("next");
   $("back").textContent = ui("back");
-  $("back").hidden = st.i === 0;
-  $("stop").textContent = ui("stop");
-  $("stop").hidden = s.k !== "ok";
+  $("back").hidden = st.i === 0 || st.loop;
+  $("stop").textContent = s.k === "end" ? ui("still") : ui("stop");
+  $("stop").hidden = s.k !== "ok" && s.k !== "end";
   showSound();
   fadeIn($("title")); fadeIn($("sub"));
   if (s.r) breathe(s.r);
@@ -305,9 +307,13 @@ function go(d){
   $("next").focus({preventScroll:true});
 }
 
-$("next").addEventListener("click", () => go(1));
+$("next").addEventListener("click", () => { if (st.loop) { st.loop = false; render(); } else go(1); });
 $("back").addEventListener("click", () => go(-1));
-$("stop").addEventListener("click", () => { st.early = true; st.i = S.length - 2; go(1); });
+$("stop").addEventListener("click", () => {
+  const k = S[st.i].k;
+  if (k === "ok") { st.early = true; st.i = S.length - 2; go(1); }
+  else if (k === "end") { startSound(); st.loop = true; render(); }   /* 还是难受：一直跟着光呼吸，直到点「停下来」 */
+});
 $("snd").addEventListener("click", () => {
   sound = (sound + 1) % 3;
   try { localStorage.setItem("wg-sound", sound); } catch(e) {}
@@ -319,6 +325,7 @@ $("dots").addEventListener("click", e => {
   b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
 });
 document.addEventListener("keydown", e => {
+  if (st.loop) return;
   if (e.key === "ArrowRight") go(1);
   else if (e.key === "ArrowLeft") go(-1);
 });
