@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounding steps · 稳一稳</title>
-<meta name="claude:search" content="A calm, step-by-step grounding page for hard moments, in Chinese. You tap through one simple instruction per screen: a glowing breathing light to breathe with, the 5-4-3-2-1 senses exercise and a few small physical tasks, with optional soft background sound like a cat's purr, pink noise and a crackling fire. Clear blue-green colours with a soft coral accent, rounded type and a gently pulsing orb, in the style of a guided meditation app.">
+<meta name="claude:search" content="A calm, step-by-step grounding page for hard moments, in Chinese. You tap through one simple instruction per screen: a glowing breathing light to breathe with, the 5-4-3-2-1 senses exercise and a few small physical tasks, with optional soft background sound like a cat's purr, pink noise and a crackling fire. Clear blue-green colours with a soft coral accent; you can stop early after the first breathing round, rounded type and a gently pulsing orb, in the style of a guided meditation app.">
 <meta name="apple-mobile-web-app-title" content="稳一稳">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,7 +52,6 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .halo{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%);opacity:.55;transition:opacity 1s ease}
 .ring{position:absolute;inset:-14%;border-radius:50%;border:1.5px solid var(--glow);opacity:.5}
 .core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffffff 0%,var(--c1) 30%,var(--c2) 82%);box-shadow:0 0 50px 8px var(--glow);display:grid;place-items:center}
-.orb.blue{--c1:#e4eefc;--c2:#7d9fd8;--glow:rgb(120 155 220/.45)}
 .orb.idle .halo{animation:glow 5s ease-in-out infinite}
 .orb.idle{animation:pulse 5s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.3}50%{opacity:.95}}
@@ -67,6 +66,7 @@ h1{font-size:clamp(26px,7vw,32px);line-height:1.3;font-weight:700;margin:0;max-w
 .dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--c2);background:none;padding:0;transition:background .3s,box-shadow .3s}
 .dot[aria-pressed=true]{background:var(--accent);border-color:var(--accent);box-shadow:0 0 16px 2px rgb(242 163 133/.5)}
 .nav{display:flex;gap:12px;align-items:center}
+#stop{font:inherit;font-size:17px;font-weight:700;color:var(--ink);background:none;border:1.5px solid var(--c2);border-radius:31px;min-height:62px;padding:0 20px}
 #back{font:inherit;font-size:16px;color:var(--soft);background:none;border:0;min-height:56px;padding:0 12px}
 #next{flex:1;font:inherit;font-size:20px;font-weight:700;min-height:62px;border:0;border-radius:31px;background:var(--btn);color:var(--btnink);box-shadow:0 8px 24px rgb(0 0 0/.12)}
 button:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
@@ -93,6 +93,7 @@ button:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
   </main>
   <div class="nav">
     <button id="back" type="button" hidden>上一步</button>
+    <button id="stop" type="button" hidden>先到这里</button>
     <button id="next" type="button">开始</button>
   </div>
 </div>
@@ -111,12 +112,16 @@ const TEXT = {
     hear:     ["听一听，找 3 种声音。", "远的近的都算。"],
     smell:    ["留意 2 种你能闻到的气味。", "闻不到也没关系，想一个你喜欢的味道。"],
     taste:    ["留意 1 种你能尝到的味道。", "嘴里现在的味道就行，或者喝一口水。"],
-    blue:     ["在身边找一样蓝色的东西。", "看着它，慢慢数到 5。"],
+    ok:       ["到这里也可以了。", "想继续就点下一步，想停下就点「先到这里」。"],
+    color:    ["在身边找一样{c}的东西。", "看着它，慢慢数到 5。"],
     shoulders:["把肩膀耸到耳朵边，再放下来。", "做两次。放下来的时候慢一点。"],
     date:     ["说出来：今天星期几，你现在在哪里。", "小声说也可以。"],
     breathe2: ["最后再跟着光呼吸两次。", ""],
-    end:      ["你做完了。", "慢慢来。需要的时候，随时可以再来一遍。"],
-    ui: { next:"下一步", start:"开始", again:"再来一遍", back:"上一步",
+    end:      ["你做完了。", "还难受也没关系。慢慢来，需要的时候随时可以再来一遍。"],
+    endEarly: ["停在这里就很好。", "还难受也没关系。需要的时候随时可以回来。"],
+    ui: { next:"下一步", start:"开始", again:"再来一遍", back:"上一步", stop:"先到这里",
+          /* 找颜色那屏每次随机一种：[名字, 光的颜色] */
+          colors:[["蓝色","#7d9fd8"],["绿色","#79c29a"],["红色","#e2857b"],["黄色","#e6c35f"],["白色","#e9eef0"],["紫色","#a596dd"],["橙色","#eaa064"]],
           in:"吸气", hold:"屏住", out:"慢慢呼气", breathDone:"做得很好。准备好了就点下一步。",
           sound:["声音 关", "猫咪呼噜", "呼噜 + 火炉"] }
   },
@@ -129,12 +134,15 @@ const TEXT = {
     hear:     ["Listen for 3 sounds.", "Near or far, any sound counts."],
     smell:    ["Notice 2 things you can smell.", "If you can't smell anything, think of a smell you like."],
     taste:    ["Notice 1 thing you can taste.", "Whatever is in your mouth now, or take a sip of water."],
-    blue:     ["Find something blue near you.", "Look at it and count slowly to 5."],
+    ok:       ["It's okay to stop here.", "Tap Next to keep going, or Stop here if that's enough."],
+    color:    ["Find something {c} near you.", "Look at it and count slowly to 5."],
     shoulders:["Lift your shoulders up to your ears, then let them drop.", "Do it twice. Let them drop slowly."],
     date:     ["Say out loud what day it is, and where you are.", "A whisper is fine."],
     breathe2: ["Two more breaths with the light.", ""],
-    end:      ["You did it.", "Take your time. You can go again whenever you need."],
-    ui: { next:"Next", start:"Start", again:"Start again", back:"Back",
+    end:      ["You did it.", "It's okay if you still feel bad. Take your time, and go again whenever you need."],
+    endEarly: ["Stopping here is fine.", "It's okay if you still feel bad. Come back whenever you need."],
+    ui: { next:"Next", start:"Start", again:"Start again", back:"Back", stop:"Stop here",
+          colors:[["blue","#7d9fd8"],["green","#79c29a"],["red","#e2857b"],["yellow","#e6c35f"],["white","#e9eef0"],["purple","#a596dd"],["orange","#eaa064"]],
           in:"Breathe in", hold:"Hold", out:"Breathe out", breathDone:"Well done. Tap Next when you're ready.",
           sound:["Sound off", "Cat purr", "Purr + fire"] }
   }
@@ -142,9 +150,9 @@ const TEXT = {
 
 /* 每一屏的顺序。n = 要点几个圆点，r = 呼吸几轮 */
 const S = [
-  {k:"start"},{k:"feet"},{k:"breathe",r:4},
+  {k:"start"},{k:"feet"},{k:"breathe",r:4},{k:"ok"},
   {k:"see",n:5},{k:"touch",n:4},{k:"hear",n:3},{k:"smell",n:2},{k:"taste",n:1},
-  {k:"blue"},{k:"shoulders"},{k:"date"},{k:"breathe2",r:2},{k:"end"}
+  {k:"color"},{k:"shoulders"},{k:"date"},{k:"breathe2",r:2},{k:"end"}
 ];
 
 /* 呼吸节奏：[名字, 秒数, 光的大小, 光的亮度] */
@@ -163,7 +171,7 @@ const ART = {
 const LANG = "zh";   /* 固定中文；改成 "en" 就是英文 */
 const $ = id => document.getElementById(id);
 const calm = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-let st = {i:0};
+let st = {i:0, early:false, color:null};
 let timer = null;
 const ui = k => TEXT[LANG].ui[k];
 
@@ -252,33 +260,54 @@ function breathe(rounds){
 
 function render(){
   clearTimeout(timer); timer = null;
-  const s = S[st.i], tx = TEXT[LANG][s.k];
+  const s = S[st.i], tx = TEXT[LANG][s.k === "end" && st.early ? "endEarly" : s.k];
   document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en";
   $("fill").style.width = ((st.i + 1) / S.length * 100) + "%";
-  $("title").textContent = tx[0];
+  const col = s.k === "color" ? pickColor() : null;
+  $("title").textContent = col ? tx[0].replace("{c}", col[0]) : tx[0];
   $("sub").textContent = tx[1] || "";
   const orb = $("orb"), halo = $("halo");
-  orb.className = "orb" + (s.r ? "" : " idle") + (s.k === "blue" ? " blue" : "");
+  orb.className = "orb" + (s.r ? "" : " idle");
+  if (col) { orb.style.setProperty("--c1", "#ffffff"); orb.style.setProperty("--c2", col[1]); orb.style.setProperty("--glow", col[1] + "80"); }
+  else ["--c1","--c2","--glow"].forEach(v => orb.style.removeProperty(v));
   orb.style.transition = orb.style.transform = halo.style.transition = halo.style.opacity = "";
   $("art").innerHTML = s.n ? '<span class="num">' + s.n + '</span>' : (ART[s.k] || "");
   $("dots").innerHTML = s.n ? Array.from({length:s.n}, (_, j) => '<button class="dot" type="button" aria-pressed="false" aria-label="' + (j+1) + '"></button>').join("") : "";
   $("next").textContent = s.k === "start" ? ui("start") : s.k === "end" ? ui("again") : ui("next");
   $("back").textContent = ui("back");
   $("back").hidden = st.i === 0;
+  $("stop").textContent = ui("stop");
+  $("stop").hidden = s.k !== "ok";
   showSound();
   fadeIn($("title")); fadeIn($("sub"));
   if (s.r) breathe(s.r);
 }
 
+/* 找颜色：每次进这一屏换一种，不和上次一样 */
+function pickColor(){
+  const list = ui("colors");
+  if (st.color === null || st.colorFor !== st.visit) {
+    let last = null; try { last = localStorage.getItem("wg-color"); } catch(e) {}
+    const pool = list.filter(c => c[0] !== last);
+    st.color = list.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+    st.colorFor = st.visit;
+    try { localStorage.setItem("wg-color", list[st.color][0]); } catch(e) {}
+  }
+  return list[st.color];
+}
+
 function go(d){
   startSound();
+  if (st.i === S.length - 1 && d > 0) st.early = false;
   st.i = st.i === S.length - 1 && d > 0 ? 0 : Math.max(0, Math.min(S.length - 1, st.i + d));
+  st.visit = (st.visit || 0) + 1;
   render();
   $("next").focus({preventScroll:true});
 }
 
 $("next").addEventListener("click", () => go(1));
 $("back").addEventListener("click", () => go(-1));
+$("stop").addEventListener("click", () => { st.early = true; st.i = S.length - 2; go(1); });
 $("snd").addEventListener("click", () => {
   sound = (sound + 1) % 3;
   try { localStorage.setItem("wg-sound", sound); } catch(e) {}
